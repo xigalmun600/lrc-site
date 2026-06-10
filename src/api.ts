@@ -39,13 +39,22 @@ function fromDoc(doc: FsDoc): LrcEntry {
   }
 }
 
-// Lee todas las entradas.
+// Lee todas las entradas. La API devuelve los documentos por páginas
+// (300 como máximo), así que se siguen los nextPageToken hasta el final.
 export async function fetchEntries(): Promise<LrcEntry[]> {
-  const res = await fetch(`${BASE_URL}?key=${API_KEY}`)
-  if (!res.ok) throw new Error('Error al cargar')
-  const data = await res.json()
-  // Si la colección está vacía, Firestore no devuelve "documents".
-  return (data.documents ?? []).map(fromDoc)
+  const docs: FsDoc[] = []
+  let pageToken = ''
+  do {
+    const res = await fetch(
+      `${BASE_URL}?key=${API_KEY}&pageSize=300&pageToken=${pageToken}`,
+    )
+    if (!res.ok) throw new Error('Error al cargar')
+    const data = await res.json()
+    // Si la página está vacía, Firestore no devuelve "documents".
+    docs.push(...(data.documents ?? []))
+    pageToken = data.nextPageToken ?? ''
+  } while (pageToken)
+  return docs.map(fromDoc)
 }
 
 // Crea una entrada y devuelve la versión con id.
