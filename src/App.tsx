@@ -1,121 +1,86 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useEffect, useState } from 'react'
+import type { LrcEntry, LrcInput } from './types'
+import { fetchEntries, createEntry, updateEntry, deleteEntry } from './api'
+import { downloadLrc } from './lrc'
+import Navbar from './components/Navbar'
+import EntryForm from './components/EntryForm'
+import EntryList from './components/EntryList'
+import Spinner from './components/Spinner'
+import Toast, { type ToastData } from './components/Toast'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [entries, setEntries] = useState<LrcEntry[]>([])
+  const [loading, setLoading] = useState(true)
+  const [editing, setEditing] = useState<LrcEntry | null>(null)
+  const [toast, setToast] = useState<ToastData | null>(null)
+
+  // Carga inicial desde Firestore.
+  useEffect(() => {
+    fetchEntries()
+      .then(setEntries)
+      .catch(() => showToast({ kind: 'error', message: 'Error al cargar' }))
+      .finally(() => setLoading(false))
+  }, [])
+
+  // Muestra un mensaje de feedback unos segundos.
+  function showToast(data: ToastData) {
+    setToast(data)
+    setTimeout(() => setToast(null), 3000)
+  }
+
+  async function handleSubmit(data: LrcInput) {
+    try {
+      if (editing) {
+        await updateEntry(editing.id, data)
+        setEntries((prev) =>
+          prev.map((e) => (e.id === editing.id ? { ...editing, ...data } : e)),
+        )
+        setEditing(null)
+        showToast({ kind: 'success', message: 'Letra actualizada' })
+      } else {
+        const created = await createEntry(data)
+        setEntries((prev) => [created, ...prev])
+        showToast({ kind: 'success', message: 'Letra añadida' })
+      }
+    } catch {
+      showToast({ kind: 'error', message: 'Error al guardar' })
+    }
+  }
+
+  async function handleDelete(entry: LrcEntry) {
+    if (!confirm(`¿Borrar "${entry.title}"?`)) return
+    try {
+      await deleteEntry(entry.id)
+      setEntries((prev) => prev.filter((e) => e.id !== entry.id))
+      if (editing?.id === entry.id) setEditing(null)
+      showToast({ kind: 'success', message: 'Letra borrada' })
+    } catch {
+      showToast({ kind: 'error', message: 'Error al borrar' })
+    }
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+    <div className="app">
+      <Navbar />
+      <main>
+        <EntryForm
+          editing={editing}
+          onSubmit={handleSubmit}
+          onCancel={() => setEditing(null)}
+        />
+        {loading ? (
+          <Spinner />
+        ) : (
+          <EntryList
+            entries={entries}
+            onDownload={downloadLrc}
+            onEdit={setEditing}
+            onDelete={handleDelete}
+          />
+        )}
+      </main>
+      {toast && <Toast kind={toast.kind} message={toast.message} />}
+    </div>
   )
 }
 
