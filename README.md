@@ -1,75 +1,62 @@
-# React + TypeScript + Vite
+# LRC Library
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+SPA para gestionar una biblioteca de **letras sincronizadas** (archivos `.lrc`).
+Cada entrada guarda el título, el artista, la duración, el idioma y el texto de la
+letra con sus marcas de tiempo. Puedes **crear**, **listar**, **editar** y **borrar**
+entradas, y **descargar** la letra como archivo `.lrc` listo para usar en un
+reproductor.
 
-Currently, two official plugins are available:
+Práctica Obligatoria 2 — *Desarrollo Web en Entorno Cliente* (2º DAW).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Estilado
 
-## React Compiler
+**CSS nativo** (una sola hoja de estilos `src/index.css`, sin frameworks).
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+## Stack
 
-Note: This will impact Vite dev & build performances.
+- React + TypeScript (Vite)
+- Firebase Firestore vía su API REST con `fetch` (persistencia en la nube)
+- Despliegue en Vercel
 
-## Expanding the ESLint configuration
+## Despliegue
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+URL pública: _(pendiente de desplegar en Vercel)_
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Funcionalidades
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- **Crear**: formulario para añadir una letra nueva.
+- **Leer**: listado de letras en tarjetas.
+- **Editar**: modifica una letra existente (reutiliza el formulario).
+- **Borrar**: elimina una letra (con confirmación).
+- **Descargar**: genera y descarga el archivo `.lrc`.
+- Indicador de carga ("Cargando...") y mensajes de éxito/error.
+- Diseño responsive (móvil y escritorio).
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Configuración local
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+1. Instala las dependencias:
+   ```bash
+   npm install
+   ```
+2. Copia `.env.example` a `.env` y rellena la configuración de tu proyecto de
+   Firebase:
+   ```bash
+   cp .env.example .env
+   ```
+   ```
+   VITE_FIREBASE_API_KEY=...
+   VITE_FIREBASE_PROJECT_ID=...
+   ```
+3. Arranca el servidor de desarrollo:
+   ```bash
+   npm run dev
+   ```
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+En Firestore se usa una colección llamada `lrc-entries`.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Despliegue en Vercel
+
+1. Sube el repositorio a GitHub.
+2. Importa el repo en Vercel.
+3. Añade las mismas variables `VITE_FIREBASE_*` en *Settings → Environment Variables*.
+4. Cada `git push` despliega automáticamente.

@@ -36,7 +36,7 @@ Free choice. Must be a functional information-management app (inventory, directo
   - **Read** — list items in cards or a table.
   - **Delete** — remove an item from the database.
   - **Update** *(optional / bonus)* — edit an existing item.
-- Data persists in Firestore via the SDK (`getDocs`, `addDoc`, etc.).
+- Data persists in Firestore (cloud).
 
 ### D. Deployment
 - Must be publicly accessible over the internet — no `localhost`-only delivery.
@@ -47,7 +47,7 @@ Free choice. Must be a functional information-management app (inventory, directo
 1. **Diseño** — pick the theme, define the interface in `types.ts` (this is the guide).
 2. **Estática** — build visual components (Card, List, Navbar) against `mockData`; focus on looks.
 3. **Lógica** — build the form, wire it to local React state.
-4. **Nube** — connect Firebase; replace local state with Firestore calls (`getDocs`, `addDoc`).
+4. **Nube** — connect Firebase; replace local state with Firestore (SDK or REST API via `fetch`).
 5. **Pulido** — add UX details (loading messages, delete confirmations, error handling).
 6. **Final** — push to GitHub, connect Vercel, get the public URL.
 
@@ -74,4 +74,5 @@ Each criterion scored Mal (0) / Aceptable (1) / Bien (2):
 ## Key dates
 
 - **Apertura**: jueves 12 feb 2026, 00:00
-- **Fecha límite**: martes 16 jun 2026, 15:00
+- **Cierre**: viernes 20 feb 2026, 15:00
+- **Fecha límite (entrega tardía)**: martes 16 jun 2026, 15:00
