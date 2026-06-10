@@ -13,6 +13,7 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState<LrcEntry | null>(null)
   const [toast, setToast] = useState<ToastData | null>(null)
+  const [query, setQuery] = useState('')
 
   // Carga inicial desde Firestore.
   useEffect(() => {
@@ -59,6 +60,11 @@ function App() {
     }
   }
 
+  // Filtra por título (búsqueda en vivo, sin distinguir mayúsculas).
+  const visible = entries.filter((e) =>
+    e.title.toLowerCase().includes(query.toLowerCase()),
+  )
+
   return (
     <div className="app">
       <Navbar />
@@ -68,11 +74,23 @@ function App() {
           onSubmit={handleSubmit}
           onCancel={() => setEditing(null)}
         />
+        <input
+          className="search"
+          type="search"
+          placeholder="Buscar por título..."
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
         {loading ? (
           <Spinner />
         ) : (
           <EntryList
-            entries={entries}
+            entries={visible}
+            emptyMessage={
+              query
+                ? 'No hay resultados para tu búsqueda.'
+                : 'No hay letras todavía. Añade la primera.'
+            }
             onDownload={downloadLrc}
             onEdit={setEditing}
             onDelete={handleDelete}

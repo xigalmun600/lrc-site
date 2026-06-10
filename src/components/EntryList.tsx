@@ -3,14 +3,15 @@ import EntryCard from './EntryCard'
 
 interface Props {
   entries: LrcEntry[]
+  emptyMessage: string
   onDownload: (entry: LrcEntry) => void
   onEdit: (entry: LrcEntry) => void
   onDelete: (entry: LrcEntry) => void
 }
 
-export default function EntryList({ entries, onDownload, onEdit, onDelete }: Props) {
+export default function EntryList({ entries, emptyMessage, onDownload, onEdit, onDelete }: Props) {
   if (entries.length === 0) {
-    return <p className="empty">No hay letras todavía. Añade la primera.</p>
+    return <p className="empty">{emptyMessage}</p>
   }
 
   return (

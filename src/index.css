@@ -85,6 +85,17 @@ button.danger {
   gap: 8px;
 }
 
+/* Buscador */
+.search {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 16px;
+  font: inherit;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+}
+
 /* Lista de tarjetas: una columna en móvil, varias en escritorio */
 .list {
   display: grid;
