@@ -14,6 +14,7 @@ function App() {
   const [editing, setEditing] = useState<LrcEntry | null>(null)
   const [toast, setToast] = useState<ToastData | null>(null)
   const [query, setQuery] = useState('')
+  const [tab, setTab] = useState<'canciones' | 'añadir'>('canciones')
 
   // Carga inicial desde Firestore.
   useEffect(() => {
@@ -43,9 +44,16 @@ function App() {
         setEntries((prev) => [created, ...prev])
         showToast({ kind: 'success', message: 'Letra añadida' })
       }
+      setTab('canciones') // tras guardar, volver al listado
     } catch {
       showToast({ kind: 'error', message: 'Error al guardar' })
     }
+  }
+
+  // Editar una canción: cargarla en el formulario y cambiar de pestaña.
+  function startEdit(entry: LrcEntry) {
+    setEditing(entry)
+    setTab('añadir')
   }
 
   async function handleDelete(entry: LrcEntry) {
@@ -60,41 +68,75 @@ function App() {
     }
   }
 
-  // Filtra por título (búsqueda en vivo, sin distinguir mayúsculas).
-  const visible = entries.filter((e) =>
+  // Filtra por título (búsqueda en vivo, sin distinguir mayúsculas)
+  // y limita a 60 resultados para no renderizar cientos de tarjetas.
+  const matches = entries.filter((e) =>
     e.title.toLowerCase().includes(query.toLowerCase()),
   )
+  const visible = matches.slice(0, 60)
 
   return (
     <div className="app">
       <Navbar />
+
+      <nav className="tabs">
+        <button
+          className={tab === 'canciones' ? 'tab active' : 'tab'}
+          onClick={() => setTab('canciones')}
+        >
+          Canciones
+        </button>
+        <button
+          className={tab === 'añadir' ? 'tab active' : 'tab'}
+          onClick={() => {
+            setEditing(null)
+            setTab('añadir')
+          }}
+        >
+          Añadir
+        </button>
+      </nav>
+
       <main>
-        <EntryForm
-          editing={editing}
-          onSubmit={handleSubmit}
-          onCancel={() => setEditing(null)}
-        />
-        <input
-          className="search"
-          type="search"
-          placeholder="Buscar por título..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        {loading ? (
-          <Spinner />
-        ) : (
-          <EntryList
-            entries={visible}
-            emptyMessage={
-              query
-                ? 'No hay resultados para tu búsqueda.'
-                : 'No hay letras todavía. Añade la primera.'
-            }
-            onDownload={downloadLrc}
-            onEdit={setEditing}
-            onDelete={handleDelete}
+        {tab === 'añadir' ? (
+          <EntryForm
+            editing={editing}
+            onSubmit={handleSubmit}
+            onCancel={() => {
+              setEditing(null)
+              setTab('canciones')
+            }}
           />
+        ) : (
+          <>
+            <input
+              className="search"
+              type="search"
+              placeholder="Buscar por título..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            {!loading && matches.length > visible.length && (
+              <p className="count">
+                Mostrando {visible.length} de {matches.length}. Afina la búsqueda.
+              </p>
+            )}
+            {loading ? (
+              <Spinner />
+            ) : (
+              <EntryList
+                entries={visible}
+                emptyMessage={
+                  query
+                    ? 'No hay resultados para tu búsqueda.'
+                    : 'No hay letras todavía. Añade la primera.'
+                }
+                onDownload={downloadLrc}
+                onEdit={startEdit}
+                onDelete={handleDelete}
+              />
+            )}
+          </>
         )}
       </main>
       {toast && <Toast kind={toast.kind} message={toast.message} />}
