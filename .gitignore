@@ -19,6 +19,9 @@ dist-ssr
 requirements.html
 requirements_files/
 
+# Scripts locales (carga de datos puntual)
+scripts/
+
 # Python
 __pycache__/
 
