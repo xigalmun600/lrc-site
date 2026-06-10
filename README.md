@@ -20,7 +20,7 @@ Práctica Obligatoria 2 — *Desarrollo Web en Entorno Cliente* (2º DAW).
 
 ## Despliegue
 
-URL pública: _(pendiente de desplegar en Vercel)_
+URL pública: _https://project-3c867.vercel.app/_
 
 ## Funcionalidades
 
